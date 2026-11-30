@@ -10,4 +10,4 @@ set DB_PASSWORD=forestmind
 set REDIS_PORT=6380
 rem 如需接入 DeepSeek，取消下一行注释并填入你的 Key（也可以登录后在“个人设置”页面填写）
 rem set DEEPSEEK_API_KEY=sk-xxxx
-java -jar backend\target\forestmind-server-1.0.0.jar
+java -jar backend\target\forestmind-server.jar

@@ -33,7 +33,7 @@ public class GraphService {
     private final TagMapper tagMapper;
     private final StringRedisTemplate redis;
 
-    /** F5.2 关系图数据：节点 = 记录与实体，边 = 记录关系 + 记录提及实体。结果缓存在 Redis graph:{projectId} */
+    /** 关系图数据：节点 = 记录与实体，边 = 记录关系 + 记录提及实体。结果缓存在 Redis graph:{projectId} */
     public Map<String, Object> graph(Long projectId) {
         projectService.own(projectId);
         String key = "graph:" + projectId;
@@ -99,7 +99,7 @@ public class GraphService {
         return out;
     }
 
-    /** F5.4 待确认关系列表（附两端记录摘要） */
+    /** 待确认关系列表（附两端记录摘要） */
     public List<Map<String, Object>> pending(Long projectId) {
         projectService.own(projectId);
         List<RecordRelation> list = relationMapper.selectList(new LambdaQueryWrapper<RecordRelation>()
@@ -142,7 +142,7 @@ public class GraphService {
         return r;
     }
 
-    /** F5.4 确认 / 拒绝 / 改类型 */
+    /** 确认 / 拒绝 / 改类型 */
     @Transactional
     public void confirm(Long relationId, Dtos.ConfirmReq req) {
         RecordRelation r = ownRelation(relationId);
@@ -190,7 +190,7 @@ public class GraphService {
         rel.setTargetRecordId(aFirst ? b.getId() : a.getId());
     }
 
-    /** F5.5 手动新增关系 */
+    /** 手动新增关系 */
     @Transactional
     public RecordRelation addRelation(Long projectId, Dtos.RelationReq req) {
         projectService.ownWritable(projectId);
@@ -244,7 +244,7 @@ public class GraphService {
                 .orderByDesc(KgEntity::getMentionCount));
     }
 
-    /** F5.5 实体重命名：旧名称加入别名，便于之后的归并 */
+    /** 实体重命名：旧名称加入别名，便于之后的归并 */
     @Transactional
     public void renameEntity(Long id, String name) {
         KgEntity e = entityMapper.selectById(id);
@@ -263,7 +263,7 @@ public class GraphService {
         versionService.commit(e.getProjectId(), "USER_EDIT", null, SecurityUtils.uid(), "实体「" + before.getName() + "」重命名为「" + name + "」", cs);
     }
 
-    /** F5.5 实体合并：把 from 的提及全部转给 to，from 的名称和别名并入 to 的别名 */
+    /** 实体合并：把 from 的提及全部转给 to，from 的名称和别名并入 to 的别名 */
     @Transactional
     public void mergeEntity(Long projectId, Long fromId, Long toId) {
         projectService.ownWritable(projectId);

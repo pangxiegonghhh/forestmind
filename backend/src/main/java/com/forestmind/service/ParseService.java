@@ -49,7 +49,7 @@ public class ParseService {
     private final TransactionTemplate tx;
     private final RecordHistoryMapper historyMapper;
 
-    /** F4.1 异步解析：记录保存后调用，不阻塞用户 */
+    /** 异步解析：记录保存后调用，不阻塞用户 */
     @Async("parseExecutor")
     public void parseAsync(Long recordId) { parse(recordId); }
 
@@ -88,7 +88,7 @@ public class ParseService {
         NoteRecord r = recordMapper.selectById(recordId);
         Project p = projectMapper.selectById(r.getProjectId());
 
-        // ---------- 1. 信息提取（F4.2） ----------
+        // ---------- 1. 信息提取 ----------
         List<KgEntity> known = entityMapper.selectList(new LambdaQueryWrapper<KgEntity>().eq(KgEntity::getProjectId, p.getId()));
         List<RecordAttachment> atts = attachmentMapper.selectList(new LambdaQueryWrapper<RecordAttachment>().eq(RecordAttachment::getRecordId, recordId));
         fileService.enrichWithOcr(r.getUserId(), p.getId(), recordId, atts); // 图片、扫描件交给 DeepSeek 文件解析
@@ -113,7 +113,7 @@ public class ParseService {
             VersionService.ChangeSet cs = new VersionService.ChangeSet();
             clearAiResults(r, cs);
 
-            // 2. 实体归并（F4.3，Algorithm 1）
+            // 2. 实体归并
             Map<String, KgEntity> index = new HashMap<>();
             for (KgEntity e : entityMapper.selectList(new LambdaQueryWrapper<KgEntity>().eq(KgEntity::getProjectId, p.getId()))) {
                 index.put(norm(e.getName()), e);
@@ -166,7 +166,7 @@ public class ParseService {
                 }
             }
 
-            // 4. 关联判断（F4.4）：最近 N 条 + 共享实体的历史记录作为候选
+            // 4. 关联判断：最近 N 条 + 共享实体的历史记录作为候选
             List<NoteRecord> cands = candidates(r, new ArrayList<>(linked));
             int relCount = 0, pendingCount = 0;
             String relateRaw = null;
@@ -186,7 +186,7 @@ public class ParseService {
                 relateRaw = rr.content();
                 JsonNode rels = parseJson(rr.content()).path("relations");
 
-                // 5. 置信度分流（F4.5，Algorithm 2）
+                // 5. 置信度分流
                 double auto = config.getDouble("ai.confidence.auto", 0.8);
                 double pend = config.getDouble("ai.confidence.pending", 0.5);
                 Set<Long> candIds = cands.stream().map(NoteRecord::getId).collect(Collectors.toSet());
@@ -213,7 +213,7 @@ public class ParseService {
                 }
             }
 
-            // 6. 保存解析结果，生成脉络版本（F5.6）
+            // 6. 保存解析结果，生成脉络版本
             Map<String, Object> raw = new LinkedHashMap<>();
             raw.put("extract", extracted);
             if (relateRaw != null) raw.put("relate", safeTree(relateRaw));

@@ -15,7 +15,7 @@
           <li><el-icon><Share /></el-icon><div><b>脉络自动生长</b><span>AI 提取实体、判断关系，不确定的交给你确认</span></div></li>
           <li><el-icon><Document /></el-icon><div><b>结论可溯源</b><span>周报、复盘里的每条结论都能一键跳回原始记录</span></div></li>
         </ul>
-        <div class="foot">《软件设计方法与实践》课程设计 · 2026</div>
+        <div class="foot">森迹 ForestMind · MIT 开源项目</div>
       </div>
     </div>
     <div class="form-side">

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.*;
 
-/** F7.2 调用统计、F7.3 系统概览 */
+/** 调用统计、系统概览 */
 @Service
 @RequiredArgsConstructor
 public class AdminService {

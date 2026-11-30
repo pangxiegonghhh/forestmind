@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.*;
 
-/** F1.4 个人信息、个人 API Key；F7.1 用户管理 */
+/** 个人信息、个人 API Key；用户管理 */
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -53,7 +53,8 @@ public class UserService {
 
     public void changePassword(Long uid, Dtos.PasswordReq req) {
         SysUser u = get(uid);
-        // 已登录即可修改，无需原密码（课程设计简化；修改后所有登录态失效）
+        if (req.oldPassword() == null || !encoder.matches(req.oldPassword(), u.getPassword())) throw new BizException("原密码不正确");
+        if (encoder.matches(req.newPassword(), u.getPassword())) throw new BizException("新密码不能和原密码相同");
         u.setPassword(encoder.encode(req.newPassword()));
         userMapper.updateById(u);
         tokenStore.remove(uid); // 修改密码后需重新登录

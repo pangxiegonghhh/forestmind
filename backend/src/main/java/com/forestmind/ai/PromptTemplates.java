@@ -2,7 +2,7 @@ package com.forestmind.ai;
 
 import java.util.Map;
 
-/** 默认 Prompt 模板；首次启动写入 sys_config，管理员可在后台修改（F7.4） */
+/** 默认 Prompt 模板；首次启动写入 sys_config，管理员可在后台修改 */
 public final class PromptTemplates {
     private PromptTemplates() {}
 

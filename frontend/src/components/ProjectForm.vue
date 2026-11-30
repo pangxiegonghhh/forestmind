@@ -8,7 +8,7 @@
       </el-radio-group>
     </div>
     <el-form ref="formRef" :model="form" :rules="rules" label-width="86px">
-      <el-form-item label="项目名称" prop="name"><el-input v-model="form.name" maxlength="100" show-word-limit placeholder="例如：毕业论文、课程设计" /></el-form-item>
+      <el-form-item label="项目名称" prop="name"><el-input v-model="form.name" maxlength="100" show-word-limit placeholder="例如：毕业论文、开源项目" /></el-form-item>
       <el-form-item label="项目目标" prop="goal">
         <el-input v-model="form.goal" type="textarea" :rows="3" placeholder="这个项目要达成什么？AI 会把它作为解析记录时的语境" />
       </el-form-item>
@@ -35,7 +35,7 @@ const props = defineProps({ modelValue: Boolean, project: Object })
 const emit = defineEmits(['update:modelValue', 'saved'])
 const TEMPLATES = {
   research: { label: '科研', name: '科研课题', goal: '围绕研究问题完成文献调研、实验设计与论文写作', background: '记录阅读的文献、实验过程与结果、与导师的讨论' },
-  course: { label: '课设', name: '课程设计', goal: '按时完成课程设计的需求、设计、实现、测试与论文', background: '课程要求、评分标准、技术栈与分工' },
+  course: { label: '课程项目', name: '课程项目', goal: '按时完成项目的需求、设计、实现、测试与总结', background: '项目要求、技术栈与分工' },
   study: { label: '学习', name: '自学计划', goal: '系统掌握一门技术并完成练习项目', background: '学习资料、每日进度与心得' }
 }
 const formRef = ref()

@@ -26,6 +26,7 @@
         <div class="card mt">
           <div class="ctitle"><el-icon><Lock /></el-icon>修改密码</div>
           <el-form ref="pwdRef" :model="pwd" :rules="pwdRules" label-width="70px">
+            <el-form-item label="原密码" prop="oldPassword"><el-input v-model="pwd.oldPassword" type="password" show-password autocomplete="current-password" /></el-form-item>
             <el-form-item label="新密码" prop="newPassword"><el-input v-model="pwd.newPassword" type="password" show-password /></el-form-item>
             <el-form-item label="确认" prop="confirm"><el-input v-model="pwd.confirm" type="password" show-password /></el-form-item>
             <el-form-item><el-button type="primary" @click="savePwd">修改密码</el-button><span class="sub" style="margin-left: 10px">修改后需要重新登录</span></el-form-item>
@@ -118,8 +119,9 @@ const profile = reactive({ nickname: store.user?.nickname || '', avatar: store.u
 const fileInput = ref()
 const avatarUploading = ref(false)
 const pwdRef = ref()
-const pwd = reactive({ newPassword: '', confirm: '' })
+const pwd = reactive({ oldPassword: '', newPassword: '', confirm: '' })
 const pwdRules = {
+  oldPassword: [{ required: true, message: '请输入原密码', trigger: 'blur' }],
   newPassword: [{ required: true, message: '请输入新密码', trigger: 'blur' }, { min: 6, max: 32, message: '长度 6-32 位', trigger: 'blur' }],
   confirm: [{ validator: (r, v, cb) => (v === pwd.newPassword ? cb() : cb(new Error('两次输入不一致'))), trigger: 'blur' }]
 }
@@ -166,7 +168,7 @@ async function saveProfile() {
 }
 async function savePwd() {
   await pwdRef.value.validate()
-  await userApi.changePassword({ newPassword: pwd.newPassword })
+  await userApi.changePassword({ oldPassword: pwd.oldPassword, newPassword: pwd.newPassword })
   ElMessage.success('密码已修改，请重新登录')
   await store.logout()
   router.push('/login')

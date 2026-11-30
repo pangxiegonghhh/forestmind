@@ -12,7 +12,7 @@ xcopy /e /i /y frontend\dist backend\src\main\resources\static >nul
 cd backend
 call mvn -q package -DskipTests || goto :err
 cd ..
-echo 完成：backend\target\forestmind-server-1.0.0.jar
+echo 完成：backend\target\forestmind-server.jar
 goto :eof
 :err
 echo 构建失败，请检查上面的报错

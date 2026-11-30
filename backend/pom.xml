@@ -11,7 +11,7 @@
     </parent>
     <groupId>com.forestmind</groupId>
     <artifactId>forestmind-server</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.5</version>
     <name>forestmind-server</name>
     <description>森迹 ForestMind 个人知识脉络管理系统 - 后端</description>
 
@@ -44,6 +44,7 @@
     </dependencies>
 
     <build>
+        <finalName>forestmind-server</finalName>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

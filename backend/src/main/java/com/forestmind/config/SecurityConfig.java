@@ -19,7 +19,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
-/** 角色鉴权（F1.3）：/api/admin/** 仅 ADMIN，其余 /api/** 需登录 */
+/** 角色鉴权：/api/admin/** 仅 ADMIN，其余 /api/** 需登录 */
 @Configuration
 @EnableMethodSecurity
 @RequiredArgsConstructor

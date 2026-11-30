@@ -33,7 +33,7 @@ const routes = [
 
 const router = createRouter({ history: createWebHashHistory(), routes, scrollBehavior: () => ({ top: 0 }) })
 
-/** 前端路由守卫（F1.3）：未登录跳登录页，非管理员不能进后台 */
+/** 前端路由守卫：未登录跳登录页，非管理员不能进后台 */
 router.beforeEach(async (to) => {
   if (to.meta.public) return true
   const store = useUserStore()

@@ -11,7 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.UUID;
 
-/** JWT 签发与校验（F1.2） */
+/** JWT 签发与校验 */
 @Component
 public class JwtUtil {
     private final SecretKey key;

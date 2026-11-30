@@ -47,7 +47,7 @@ public class RecordService {
         return r;
     }
 
-    /** F3.1 新建记录：保存后在事务提交后异步解析 */
+    /** 新建记录：保存后在事务提交后异步解析 */
     @Transactional
     public NoteRecord create(Long projectId, Dtos.RecordReq req) {
         projectService.ownWritable(projectId);
@@ -101,7 +101,7 @@ public class RecordService {
         }
     }
 
-    /** F3.3 编辑记录：旧内容写入 record_history，版本号 +1，然后重新解析 */
+    /** 编辑记录：旧内容写入 record_history，版本号 +1，然后重新解析 */
     @Transactional
     public NoteRecord update(Long id, Dtos.RecordReq req) {
         NoteRecord r = own(id);
@@ -141,7 +141,7 @@ public class RecordService {
         versionService.evictGraphCache(r.getProjectId());
     }
 
-    /** F4.7 手动重新解析 */
+    /** 手动重新解析 */
     public void reparse(Long id) {
         NoteRecord r = own(id);
         projectService.ownWritable(r.getProjectId());
@@ -169,7 +169,7 @@ public class RecordService {
         versionService.commit(r.getProjectId(), "USER_EDIT", id, SecurityUtils.uid(), "删除记录 R" + id, cs);
     }
 
-    /** F3.4 记录列表：按发生时间倒序，支持关键词、标签、类型、解析状态筛选 */
+    /** 记录列表：按发生时间倒序，支持关键词、标签、类型、解析状态筛选 */
     public PageResult<Map<String, Object>> list(Long projectId, String keyword, String tag, String type, String status,
                                                 String order, int page, int size) {
         projectService.own(projectId);
@@ -208,7 +208,7 @@ public class RecordService {
         return tagMapper.selectList(new LambdaQueryWrapper<Tag>().eq(Tag::getProjectId, projectId).orderByAsc(Tag::getId));
     }
 
-    /** F3.5 记录详情：原文、附件、AI 提取结果、关联记录、历史版本 */
+    /** 记录详情：原文、附件、AI 提取结果、关联记录、历史版本 */
     public Map<String, Object> detail(Long id) {
         NoteRecord r = own(id);
         Map<String, Object> m = brief(r);

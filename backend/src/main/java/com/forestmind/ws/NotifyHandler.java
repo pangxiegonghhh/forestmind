@@ -17,7 +17,7 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 
-/** 解析进度推送（F4.6）：连接地址 /ws/notify?token=xxx */
+/** 解析进度推送：连接地址 /ws/notify?token=xxx */
 @Slf4j
 @Component
 @RequiredArgsConstructor

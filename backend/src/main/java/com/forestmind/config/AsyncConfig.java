@@ -6,7 +6,7 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.concurrent.Executor;
 
-/** AI 解析任务线程池（F4.1 异步解析） */
+/** AI 解析任务线程池（异步解析） */
 @Configuration
 public class AsyncConfig {
     @Bean("parseExecutor")

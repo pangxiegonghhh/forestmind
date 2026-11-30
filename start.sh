@@ -3,4 +3,4 @@
 cd "$(dirname "$0")"
 docker compose up -d mysql redis
 echo "等待 MySQL 启动..."; sleep 15
-DB_PORT=3307 DB_PASSWORD=forestmind REDIS_PORT=6380 java -jar backend/target/forestmind-server-1.0.0.jar
+DB_PORT=3307 DB_PASSWORD=forestmind REDIS_PORT=6380 java -jar backend/target/forestmind-server.jar

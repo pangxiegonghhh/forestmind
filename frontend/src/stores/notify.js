@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ElNotification } from 'element-plus'
 
-/** WebSocket 解析进度推送（F4.6） */
+/** WebSocket 解析进度推送 */
 export const useNotifyStore = defineStore('notify', {
   state: () => ({ ws: null, listeners: new Set(), retry: 0 }),
   actions: {

@@ -20,7 +20,7 @@ public final class Dtos {
 
     public record ProfileReq(@Size(max = 50) String nickname, String avatar) {}
 
-    public record PasswordReq(String oldPassword, @NotBlank @Size(min = 6, max = 32, message = "新密码长度 6-32") String newPassword) {}
+    public record PasswordReq(@NotBlank(message = "请输入原密码") String oldPassword, @NotBlank @Size(min = 6, max = 32, message = "新密码长度 6-32") String newPassword) {}
 
     public record ProjectReq(@NotBlank(message = "项目名称不能为空") @Size(max = 100) String name,
                              String goal, String background, LocalDate startDate, LocalDate endDate) {}

@@ -26,7 +26,7 @@ public class AuthService {
     private final TokenStore tokenStore;
     private final StringRedisTemplate redis;
 
-    /** F1.1 注册 */
+    /** 注册 */
     public SysUser register(Dtos.RegisterReq req) {
         if (userMapper.selectCount(new LambdaQueryWrapper<SysUser>().eq(SysUser::getUsername, req.username())) > 0)
             throw new BizException("用户名已被注册");
@@ -44,7 +44,7 @@ public class AuthService {
         return u;
     }
 
-    /** F1.2 登录 + F1.5 连续 5 次密码错误锁定 10 分钟 */
+    /** 登录，连续 5 次密码错误锁定 10 分钟 */
     public Map<String, Object> login(Dtos.LoginReq req) {
         String failKey = "login:fail:" + req.username();
         String fails = redis.opsForValue().get(failKey);

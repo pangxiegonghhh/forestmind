@@ -23,7 +23,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 
-/** F3.2 文件上传（存本地磁盘）+ F3.6 文本抽取（PDFBox / POI） */
+/** 文件上传（存本地磁盘），文本抽取（PDFBox / POI） */
 @Slf4j
 @Service
 @RequiredArgsConstructor

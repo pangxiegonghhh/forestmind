@@ -18,7 +18,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * AI 调用网关：根据配置选择 LlmClient（策略模式），统一做配额检查（F7.5）和调用日志（F4.8）。
+ * AI 调用网关：根据配置选择 LlmClient（策略模式），统一做配额检查和调用日志。
  */
 @Slf4j
 @Service

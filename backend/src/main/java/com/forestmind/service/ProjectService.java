@@ -72,7 +72,7 @@ public class ProjectService {
         projectMapper.deleteById(id);
     }
 
-    /** F2.2 项目列表：卡片展示记录数、最近更新时间，支持搜索和状态筛选 */
+    /** 项目列表：卡片展示记录数、最近更新时间，支持搜索和状态筛选 */
     public List<Map<String, Object>> list(Long uid, String keyword, String status) {
         LambdaQueryWrapper<Project> q = new LambdaQueryWrapper<Project>().eq(Project::getUserId, uid)
                 .orderByAsc(Project::getStatus).orderByDesc(Project::getUpdatedAt).orderByAsc(Project::getId);
@@ -93,7 +93,7 @@ public class ProjectService {
         return out;
     }
 
-    /** F2.4 项目概览 */
+    /** 项目概览 */
     public Map<String, Object> overview(Long id) {
         Project p = own(id);
         Map<String, Object> m = toMap(p);

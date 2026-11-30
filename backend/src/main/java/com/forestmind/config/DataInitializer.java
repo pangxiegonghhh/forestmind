@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * 首次启动时初始化：管理员 admin/admin123、演示用户 demo/demo123，
- * 以及一个“森迹课设开发”演示项目（24 条记录，用 Mock 模型解析，不消耗真实 token）。
+ * 以及一个“森迹开发日志”演示项目（24 条记录，用 Mock 模型解析，不消耗真实 token）。
  */
 @Slf4j
 @Component
@@ -41,9 +41,9 @@ public class DataInitializer implements ApplicationRunner {
 
     /** {距今天数, 时, 类型, 内容} */
     private static final Object[][] RECORDS = {
-        {20, 9, "THOUGHT", "课设选题定为把比赛项目“森迹 ForestMind”精简成 Web 版。核心是一个个人知识 Agent：把零散记录自动整理成有脉络的知识结构，最后能生成可溯源的周报。"},
-        {20, 15, "READ", "阅读《软件设计方法与实践》课程论文模板和评分标准，系统实现 25 分、系统展示 21 分、需求分析 20 分，论文要按 0-5 章编排。"},
-        {19, 10, "DONE", "完成需求分析初稿：确定 7 个模块约 40 个功能点，其中 P0 约 20 个，构成“项目→记录→AI 解析→脉络→成果”的最小闭环。"},
+        {20, 9, "THOUGHT", "想做一个个人知识 Agent“森迹 ForestMind”，先做 Web 版。核心是把零散记录自动整理成有脉络的知识结构，最后能生成可溯源的周报。"},
+        {20, 15, "READ", "读了几篇个人知识管理工具的评测，用户最常抱怨两点：整理成本太高，以及回头找不到当初的决定是怎么来的。这两点作为森迹的核心需求。"},
+        {19, 10, "DONE", "完成需求分析初稿：确定 7 个模块约 40 个功能点，先做“项目→记录→AI 解析→脉络→成果”的最小闭环。"},
         {18, 14, "DONE", "完成数据库设计，共 16 张表，画了 ER图。脉络图的节点是记录和实体，边是 record_relation 和 record_entity。MySQL 8，字符集 utf8mb4。"},
         {18, 20, "READ", "参考 DeepSeek 的 API 文档，接口兼容 OpenAI 的 chat/completions 格式，支持 response_format=json_object，方便让模型稳定输出 JSON。"},
         {17, 11, "DONE", "搭建后端骨架：Spring Boot 3 + MyBatis-Plus + Spring Security，登录使用 JWT，Redis 记录会话，退出时删除 Redis 里的 token 让 JWT 立即失效。"},
@@ -63,7 +63,7 @@ public class DataInitializer implements ApplicationRunner {
         {5, 15, "DONE", "实现周报和复盘生成：选择时间范围，汇总记录与脉络后让模型生成 Markdown，并用 SSE 流式输出，生成时逐字显示。"},
         {4, 11, "DONE", "实现结论溯源：要求模型在每条结论后标 [R编号]，后端校验编号是否存在并写入 report_citation，前端点击角标跳回原文并高亮。"},
         {3, 16, "DONE", "完成管理后台：用户管理、调用统计（ECharts 折线图 + 用户排行）、模型与 Prompt 配置，管理员可以在线修改置信度阈值。"},
-        {2, 10, "THOUGHT", "下一步计划：准备演示数据，录制演示视频，补齐论文第 3 章的运行截图，还要写系统测试用例。"},
+        {2, 10, "THOUGHT", "下一步计划：准备演示数据，录制演示动图，补齐 README 的运行截图，还要写系统测试用例。"},
         {1, 14, "CHANGE", "测试时发现用户可以访问别人的项目，修复为所有接口按 user_id 做数据隔离；同时补充了 20 条功能测试用例。"},
     };
 
@@ -75,9 +75,9 @@ public class DataInitializer implements ApplicationRunner {
         log.info("已创建账号 admin/admin123（管理员）、demo/demo123（普通用户）");
         if (!demoData) return;
 
-        Project p = projectService.create(demo.getId(), new Dtos.ProjectReq("森迹课设开发",
-                "4 周内完成森迹 ForestMind Web 版，跑通“项目→记录→AI 解析→脉络→成果”闭环，12 月 29 日提交论文、源码和演示视频。",
-                "《软件设计方法与实践》课程设计，由鸿蒙比赛方案精简而来。技术栈 Vue3 + Spring Boot + MySQL + Redis + DeepSeek。",
+        Project p = projectService.create(demo.getId(), new Dtos.ProjectReq("森迹开发日志",
+                "4 周内完成森迹 ForestMind Web 版，跑通“项目→记录→AI 解析→脉络→成果”闭环，并发布第一个开源版本。",
+                "个人开源项目，把一个知识 Agent 的想法落地成 Web 应用。技术栈 Vue3 + Spring Boot + MySQL + Redis + DeepSeek。",
                 LocalDate.now().minusDays(21), LocalDate.now().plusDays(10)));
         AiGateway.runWithMock(() -> {
             for (Object[] r : RECORDS) {

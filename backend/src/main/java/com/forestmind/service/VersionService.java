@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 /**
- * 脉络版本管理（F5.6 / F5.7）。
+ * 脉络版本管理。
  * 每次批量变更写一条 graph_version 和若干 graph_change（含变更前后快照，备忘录模式），
  * 回退时把目标版本之后的变更按时间倒序反向应用。
  */

@@ -41,7 +41,7 @@ public class ReportService {
     @Qualifier("reportExecutor")
     private final Executor reportExecutor;
 
-    /** F6.1 + F6.4：创建成果并以 SSE 流式返回生成过程 */
+    /** 创建成果并以 SSE 流式返回生成过程 */
     public SseEmitter generate(Long projectId, Dtos.ReportReq req) {
         Project p = projectService.ownWritable(projectId);
         Long uid = SecurityUtils.uid();
@@ -173,7 +173,7 @@ public class ReportService {
     }
 
     /**
-     * F6.2 结论溯源（Algorithm 3）：扫描 [R编号]，只保留本次输入范围内真实存在的记录，
+     * 结论溯源：扫描 [R编号]，只保留本次输入范围内真实存在的记录，
      * 非法编号从正文删除；合法引用按段落写入 report_citation，并为每条引用挑出最相近的原文句子用于跳转高亮。
      */
     private String saveWithCitations(Report rep, String content, List<NoteRecord> allowed) {
@@ -245,7 +245,7 @@ public class ReportService {
         try { e.send(SseEmitter.event().name(name).data(data)); } catch (Exception ignored) { }
     }
 
-    // ---------- F6.3 成果列表与编辑 ----------
+    // ---------- 成果列表与编辑 ----------
     public Report own(Long id) {
         Report r = reportMapper.selectById(id);
         if (r == null) throw BizException.notFound("成果");
