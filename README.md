@@ -1,12 +1,27 @@
+<div align="center">
+
 # 🌲 森迹 ForestMind
 
 **随手记，AI 帮你长成一片有脉络的知识森林。**
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![Version](https://img.shields.io/badge/version-1.0.4-2d6a4f)
+![Vue 3](https://img.shields.io/badge/Vue-3-42b883?logo=vuedotjs&logoColor=white)
+![Spring Boot 3](https://img.shields.io/badge/Spring%20Boot-3.3-6db33f?logo=springboot&logoColor=white)
+![MySQL 8](https://img.shields.io/badge/MySQL-8-4479a1?logo=mysql&logoColor=white)
+![Redis 7](https://img.shields.io/badge/Redis-7-dc382d?logo=redis&logoColor=white)
+![DeepSeek](https://img.shields.io/badge/AI-DeepSeek-4d6bfe)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)
+
+[快速开始](#快速开始) · [使用手册](docs/使用手册.md) · [部署与配置](docs/部署与配置.md) · [设计说明](docs/设计说明.md) · [更新日志](CHANGELOG.md)
+
+![演示](docs/images/demo.gif)
+
+</div>
+
 森迹是一个开源的个人知识脉络工具。你只管在项目里随手记下“做了什么、读了什么、想到什么、改了什么”，
 AI 会自动提取要点、找出记录之间的关系，把零散的记录连成一张会自己生长的脉络图；
 到了要写周报、做复盘、准备汇报的时候，一键生成，每一句结论都能点回当初的原始记录。
-
-![脉络图](docs/images/graph.png)
 
 ## 为什么做森迹
 
@@ -32,7 +47,9 @@ AI 会自动提取要点、找出记录之间的关系，把零散的记录连�
 
 ### 🌿 脉络自动生长
 
-每条新记录都会和历史记录比对，判断延续、依据、修正、对比、新分支等关系。把握大的关系直接生效，拿不准的交给你确认。脉络图按时间分层展示，点一条记录即可聚焦它的上下游；每次变更都会生成一个版本，可以随时回退。
+每条新记录都会和历史记录比对，判断延续、依据、修正、对比、新分支等关系，箭头从较早的记录指向较晚的记录。把握大的关系直接生效，拿不准的交给你确认。脉络图按时间分层展示，点一条记录即可聚焦它的上下游；每次变更都会生成一个版本，可以随时回退。
+
+![脉络图](docs/images/graph.png)
 
 | 聚焦一条记录 | 确认 AI 拿不准的关系 |
 | --- | --- |
@@ -113,6 +130,11 @@ DEEPSEEK_API_KEY=sk-xxxxxxxx
 
 ## 文档
 
+- [使用手册](docs/使用手册.md)：从安装 Docker 到每个功能怎么用，附常见问题
 - [部署与配置](docs/部署与配置.md)：本机运行、开发模式、环境变量、Key 存储设计、附件解析、花费统计、版本升级
 - [设计说明](docs/设计说明.md)：功能模块、AI 解析流水线、脉络版本与回退、结论溯源、目录结构、接口列表
 - [更新日志](CHANGELOG.md)
+
+## 许可证
+
+本项目基于 [MIT License](LICENSE) 开源，可以自由使用、修改和分发，请保留版权声明。
