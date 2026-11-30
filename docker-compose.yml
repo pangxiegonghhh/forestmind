@@ -1,0 +1,78 @@
+# 森迹 ForestMind 一键启动：docker compose up -d --build
+# 启动后浏览器打开 http://localhost:8081 ，演示账号 demo/demo123，管理员 admin/admin123
+name: forestmind
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: forestmind-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-forestmind}
+      MYSQL_DATABASE: forestmind
+      TZ: Asia/Shanghai
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --default-time-zone=+08:00
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # 用 TCP 连接并真正执行一条 SQL，避免 MySQL 首次初始化时的临时实例被误判为就绪
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD -e 'SELECT 1' forestmind"]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+      start_period: 20s
+
+  redis:
+    image: redis:7-alpine
+    container_name: forestmind-redis
+    restart: unless-stopped
+    ports:
+      - "6380:6379"
+
+  backend:
+    build: ./backend
+    container_name: forestmind-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD:-forestmind}
+      REDIS_HOST: redis
+      UPLOAD_DIR: /data/uploads
+      # 在同目录的 .env 文件里写 DEEPSEEK_API_KEY=sk-xxx 即可接入 DeepSeek；不写则使用 Mock 模型
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      AI_MODEL: ${AI_MODEL:-deepseek-flash}
+      JWT_SECRET: ${JWT_SECRET:-forestmind-course-design-secret-key-please-change-2026}
+      CRYPTO_SECRET: ${CRYPTO_SECRET:-forestmind-apikey-crypto-secret-change-me}
+    ports:
+      - "8080:8080"
+    volumes:
+      - upload-data:/data/uploads
+    # 后端完全启动（含首次建表和生成演示数据）后才算就绪，前端等它就绪再启动
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
+
+  frontend:
+    build: ./frontend
+    container_name: forestmind-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "8081:80"
+
+volumes:
+  mysql-data:
+  upload-data:

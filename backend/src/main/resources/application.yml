@@ -1,0 +1,61 @@
+server:
+  port: ${SERVER_PORT:8080}
+spring:
+  application:
+    name: forestmind
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:forestmind}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&connectionTimeZone=Asia/Shanghai&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&useSSL=false&createDatabaseIfNotExist=true
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/schema.sql
+      continue-on-error: false
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 25MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+  mvc:
+    async:
+      request-timeout: 300000
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+forestmind:
+  jwt:
+    secret: ${JWT_SECRET:forestmind-course-design-secret-key-please-change-2026}
+    expire-hours: 72
+  # 用于加密用户 API Key 的密钥（AES-256，部署时请修改）
+  crypto-secret: ${CRYPTO_SECRET:forestmind-apikey-crypto-secret-change-me}
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  # 大模型配置：默认接入 DeepSeek（OpenAI 兼容格式）。API Key 通过环境变量 DEEPSEEK_API_KEY 提供，不写进代码；
+  # 未提供 Key 或 provider=mock 时自动使用本地 Mock 模型，保证可离线演示
+  # 这些值是首次启动时写入 sys_config 的默认值，之后可在“管理后台 → 模型配置”在线修改
+  ai:
+    provider: ${AI_PROVIDER:deepseek}
+    base-url: ${AI_BASE_URL:https://api.deepseek.com}
+    api-key: ${DEEPSEEK_API_KEY:}
+    model: ${AI_MODEL:deepseek-flash}
+  demo-data: ${DEMO_DATA:true}
+
+logging:
+  level:
+    com.forestmind: info

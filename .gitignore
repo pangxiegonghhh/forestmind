@@ -1,0 +1,10 @@
+node_modules/
+dist/
+target/
+uploads/
+.env
+*.log
+.idea/
+.vscode/
+backend/src/main/resources/static/
+.DS_Store
