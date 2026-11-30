@@ -79,7 +79,7 @@ public class ParseService {
     private void setStatus(NoteRecord r, String status, String error) {
         recordMapper.update(null, new LambdaUpdateWrapper<NoteRecord>().eq(NoteRecord::getId, r.getId()).set(NoteRecord::getParseStatus, status));
         Map<String, Object> m = new HashMap<>();
-        m.put("recordId", r.getId()); m.put("projectId", r.getProjectId()); m.put("status", status);
+        m.put("recordId", r.getId()); m.put("projectId", r.getProjectId()); m.put("status", status); m.put("label", label(r));
         if (error != null) m.put("error", error);
         notify.send(r.getUserId(), "PARSE_STATUS", m);
     }
@@ -230,7 +230,7 @@ public class ParseService {
                     "解析 " + label(r) + "：" + linked.size() + " 个实体，" + relCount + " 条关系（" + pendingCount + " 条待确认）", cs);
 
             Map<String, Object> msg = new HashMap<>();
-            msg.put("recordId", recordId); msg.put("projectId", p.getId()); msg.put("status", "DONE");
+            msg.put("recordId", recordId); msg.put("projectId", p.getId()); msg.put("status", "DONE"); msg.put("label", label(cur));
             msg.put("entityCount", linked.size()); msg.put("relationCount", relCount); msg.put("pendingCount", pendingCount);
             final Long uid = r.getUserId();
             org.springframework.transaction.support.TransactionSynchronizationManager.registerSynchronization(

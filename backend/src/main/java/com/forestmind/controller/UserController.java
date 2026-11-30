@@ -17,6 +17,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
+    private final com.forestmind.service.TourService tourService;
 
     @PutMapping
     public Result<SysUser> profile(@Valid @RequestBody Dtos.ProfileReq req) { return Result.ok(userService.updateProfile(SecurityUtils.uid(), req)); }
@@ -26,6 +27,10 @@ public class UserController {
     public Result<SysUser> avatar(@RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
         return Result.ok(userService.uploadAvatar(SecurityUtils.uid(), file));
     }
+
+    /** 新手引导：准备（或返回已有的）示例项目 */
+    @PostMapping("/tour/sample")
+    public Result<Map<String, Object>> tourSample() { return Result.ok(tourService.sample(SecurityUtils.uid())); }
 
     @PutMapping("/password")
     public Result<Void> password(@Valid @RequestBody Dtos.PasswordReq req) { userService.changePassword(SecurityUtils.uid(), req); return Result.ok(); }

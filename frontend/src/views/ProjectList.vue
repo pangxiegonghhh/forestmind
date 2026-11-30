@@ -11,7 +11,7 @@
           <el-option label="进行中" value="ACTIVE" />
           <el-option label="已归档" value="ARCHIVED" />
         </el-select>
-        <el-button type="primary" :icon="Plus" @click="openForm()">新建项目</el-button>
+        <el-button id="tour-new-project" type="primary" :icon="Plus" @click="openForm()">新建项目</el-button>
       </div>
     </div>
 

@@ -69,12 +69,12 @@
         </div>
 
         <div class="side-col">
-          <div class="card ai">
+          <div id="tour-ai-card" class="card ai">
             <div class="ctitle between">
               <span class="flex"><el-icon><MagicStick /></el-icon>AI 提取结果
                 <el-tag v-if="r.parseResult?.userEdited" size="small" type="warning" effect="plain">已人工修正</el-tag></span>
               <span v-if="r.parseStatus === 'DONE'">
-                <el-button v-if="!editingAi" size="small" :icon="Edit" @click="startEditAi">编辑</el-button>
+                <el-button v-if="!editingAi" id="tour-ai-edit" size="small" :icon="Edit" @click="startEditAi">编辑</el-button>
                 <template v-else>
                   <el-button size="small" @click="editingAi = false">取消</el-button>
                   <el-button size="small" type="primary" :loading="savingAi" @click="saveAi">保存</el-button>

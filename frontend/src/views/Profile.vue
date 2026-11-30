@@ -33,7 +33,7 @@
         </div>
       </div>
 
-      <div class="card right" v-loading="!ai">
+      <div id="tour-key" class="card right" v-loading="!ai">
         <div class="ctitle"><el-icon><MagicStick /></el-icon>AI 模型设置 · DeepSeek API Key</div>
         <template v-if="ai">
           <div class="source" :class="ai.source">
@@ -62,7 +62,7 @@
               <span class="sub" style="margin-left: 8px">系统默认：{{ modelName(ai.defaultModel) }}</span>
             </el-form-item>
             <el-form-item>
-              <el-button :icon="Connection" :loading="testing" @click="test">测试连接</el-button>
+              <el-button id="tour-test" :icon="Connection" :loading="testing" @click="test">测试连接</el-button>
               <el-button type="primary" :loading="saving" @click="save()">保存并启用</el-button>
               <el-button v-if="ai.hasKey" type="danger" plain @click="clear">清除我的 Key</el-button>
             </el-form-item>

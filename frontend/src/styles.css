@@ -53,3 +53,13 @@ a { color: var(--fm-green); text-decoration: none; }
 .grow { flex: 1; }
 .mt { margin-top: 14px; }
 .empty-tip { color: var(--fm-sub); text-align: center; padding: 40px 0; }
+
+/* 新手引导气泡 */
+.driver-popover.fm-tour { border-radius: 12px; padding: 18px 20px 14px; max-width: 340px; font-family: inherit; }
+.driver-popover.fm-tour .driver-popover-title { font-size: 16px; color: #1f4d3a; }
+.driver-popover.fm-tour .driver-popover-description { font-size: 13.5px; line-height: 1.7; color: #3d4b43; margin-top: 6px; }
+.driver-popover.fm-tour .driver-popover-progress-text { color: #8a9a90; }
+.driver-popover.fm-tour .driver-popover-footer button { text-shadow: none; border-radius: 6px; padding: 5px 14px; font-size: 13px; }
+.driver-popover.fm-tour .driver-popover-next-btn { background: #2f855a; color: #fff; border: 1px solid #2f855a; }
+.driver-popover.fm-tour .driver-popover-next-btn:hover { background: #276749; }
+.driver-popover.fm-tour .driver-popover-next-btn[disabled] { opacity: .7; }

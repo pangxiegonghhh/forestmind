@@ -16,15 +16,17 @@ export const useNotifyStore = defineStore('notify', {
         const msg = JSON.parse(e.data)
         if (msg.type === 'PARSE_STATUS') {
           const d = msg.data
-          if (d.status === 'DONE') {
+          const name = d.label || `#${d.recordId}`
+          if (window.__fmTourActive) { /* 引导进行中不弹通知 */ }
+          else if (d.status === 'DONE') {
             ElNotification({
-              title: `R${d.recordId} 解析完成`,
+              title: `${name} 解析完成`,
               message: `提取 ${d.entityCount} 个实体，发现 ${d.relationCount} 条关系` + (d.pendingCount ? `，其中 ${d.pendingCount} 条待你确认` : ''),
               type: d.pendingCount ? 'warning' : 'success',
               duration: 4000
             })
           } else if (d.status === 'FAILED') {
-            ElNotification({ title: `R${d.recordId} 解析失败`, message: d.error || '可在记录详情中重新解析', type: 'error' })
+            ElNotification({ title: `${name} 解析失败`, message: d.error || '可在记录详情中重新解析', type: 'error' })
           }
         }
         this.listeners.forEach((fn) => fn(msg))

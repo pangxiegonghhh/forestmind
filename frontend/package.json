@@ -12,6 +12,7 @@
     "@element-plus/icons-vue": "^2.3.1",
     "axios": "^1.7.7",
     "dayjs": "^1.11.13",
+    "driver.js": "^1.14.0",
     "echarts": "^5.5.1",
     "element-plus": "^2.8.7",
     "marked": "^14.1.3",

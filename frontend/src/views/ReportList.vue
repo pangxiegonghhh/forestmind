@@ -1,6 +1,6 @@
 <template>
   <div class="rl">
-    <div class="gen card">
+    <div id="tour-generate" class="gen card">
       <div class="ctitle"><el-icon><MagicStick /></el-icon>生成成果</div>
       <el-form label-width="74px" size="default">
         <el-form-item label="成果类型">
@@ -21,7 +21,7 @@
           <el-button type="primary" :icon="MagicStick" :loading="generating" :disabled="readonly" @click="generate">
             {{ generating ? '生成中…' : '开始生成' }}
           </el-button>
-          <span class="sub" style="margin-left: 10px">每条结论都会标注 [R编号]，点击可跳回原文</span>
+          <span class="sub" style="margin-left: 10px">每条结论都会标注来源记录编号，点击可跳回原文</span>
         </el-form-item>
       </el-form>
     </div>

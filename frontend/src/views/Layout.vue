@@ -33,6 +33,7 @@
           <template #dropdown>
             <el-dropdown-menu>
               <el-dropdown-item command="profile"><el-icon><Setting /></el-icon>个人设置</el-dropdown-item>
+              <el-dropdown-item command="tour"><el-icon><Guide /></el-icon>重新查看引导</el-dropdown-item>
               <el-dropdown-item command="logout" divided><el-icon><SwitchButton /></el-icon>退出登录</el-dropdown-item>
             </el-dropdown-menu>
           </template>
@@ -44,6 +45,7 @@
 </template>
 
 <script setup>
+import { startTour, tourDone } from '../tour'
 import { computed, onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useUserStore } from '../stores/user'
@@ -68,6 +70,8 @@ const aiLabel = computed(() => {
 onMounted(async () => {
   notify.connect()
   loadAi()
+  // 新用户第一次进入：自动开始新手引导
+  if (store.user?.id && !tourDone(store.user.id) && route.path === '/projects') setTimeout(() => startTour(router, store.user.id), 800)
 })
 // 在个人设置里保存 / 清除 Key 后，侧边栏状态随页面切换刷新
 async function loadAi() { try { ai.value = await userApi.getAi() } catch (e) { /* ignore */ } }
@@ -76,6 +80,7 @@ onBeforeUnmount(() => notify.disconnect())
 
 async function onCmd(c) {
   if (c === 'profile') router.push('/profile')
+  if (c === 'tour') { await router.push('/projects'); setTimeout(() => startTour(router, store.user?.id), 400) }
   if (c === 'logout') {
     notify.disconnect()
     await store.logout()

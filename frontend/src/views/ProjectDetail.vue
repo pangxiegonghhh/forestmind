@@ -12,7 +12,7 @@
       </div>
       <div class="right">
         <el-button :icon="Edit" :disabled="readonly" @click="formVisible = true">编辑项目</el-button>
-        <el-button type="primary" :icon="EditPen" :disabled="readonly" @click="editorVisible = true">记一笔</el-button>
+        <el-button id="tour-add-record" type="primary" :icon="EditPen" :disabled="readonly" @click="editorVisible = true">记一笔</el-button>
       </div>
     </div>
     <div class="tabs">

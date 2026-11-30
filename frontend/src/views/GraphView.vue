@@ -5,10 +5,10 @@
         <el-radio-button value="graph"><el-icon><Share /></el-icon> 脉络图</el-radio-button>
         <el-radio-button value="timeline"><el-icon><Operation /></el-icon> 时间轴</el-radio-button>
       </el-radio-group>
-      <el-select v-if="mode === 'graph'" v-model="layout" style="width: 104px">
+      <span v-if="mode === 'graph'" id="tour-layout"><el-select v-model="layout" style="width: 104px">
         <el-option label="时间分层" value="flow" />
         <el-option label="自由布局" value="force" />
-      </el-select>
+      </el-select></span>
       <el-select v-model="f.tags" multiple collapse-tags clearable placeholder="标签" style="width: 96px">
         <el-option v-for="t in allTags" :key="t" :label="t" :value="t" />
       </el-select>
@@ -20,7 +20,7 @@
       </template>
       <div class="grow"></div>
       <el-badge :value="pendingCount" :hidden="!pendingCount" type="warning">
-        <el-button :icon="Bell" @click="pendingVisible = true">审核</el-button>
+        <el-button id="tour-pending" :icon="Bell" @click="pendingVisible = true">审核</el-button>
       </el-badge>
       <el-button :icon="Plus" :disabled="readonly" @click="openAdd()">连线</el-button>
       <el-button :icon="CollectionTag" @click="entityVisible = true">实体管理</el-button>

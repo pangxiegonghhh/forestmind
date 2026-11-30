@@ -14,6 +14,7 @@ export const userApi = {
   saveAi: (d) => http.put('/users/me/ai', d),
   clearAi: () => http.delete('/users/me/ai'),
   testAi: (d) => http.post('/users/me/ai/test', d, { timeout: 60000 }),
+  tourSample: () => http.post('/users/me/tour/sample', null, { timeout: 120000 }),
   uploadAvatar: (file) => {
     const fd = new FormData()
     fd.append('file', file)
