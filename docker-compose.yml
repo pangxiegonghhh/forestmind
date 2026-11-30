@@ -49,8 +49,8 @@ services:
       # 在同目录的 .env 文件里写 DEEPSEEK_API_KEY=sk-xxx 即可接入 DeepSeek；不写则使用 Mock 模型
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-deepseek-flash}
-      JWT_SECRET: ${JWT_SECRET:-forestmind-course-design-secret-key-please-change-2026}
-      CRYPTO_SECRET: ${CRYPTO_SECRET:-forestmind-apikey-crypto-secret-change-me}
+      JWT_SECRET: ${JWT_SECRET:-}
+      CRYPTO_SECRET: ${CRYPTO_SECRET:-}
     ports:
       - "8080:8080"
     volumes:

@@ -76,7 +76,7 @@ npm run dev           # http://localhost:5173
 | `DEEPSEEK_API_KEY` | 空 | 系统级 DeepSeek Key，空则使用 Mock |
 | `AI_MODEL` | deepseek-flash | 默认模型：`deepseek-flash`（DeepSeek-V4.1-Flash-1017）或 `deepseek-v4-pro`（DeepSeek-V4-Pro-0813） |
 | `AI_PROVIDER` | deepseek | 设为 `mock` 可强制使用本地模拟模型 |
-| `JWT_SECRET` / `CRYPTO_SECRET` | 内置默认值 | JWT 签名密钥、用户 API Key 加密密钥，部署时请修改 |
+| `JWT_SECRET` / `CRYPTO_SECRET` | 空（自动生成） | 登录令牌签名密钥、API Key 加密根密钥。不设置时首次启动自动生成随机密钥，保存在上传目录的 `.keys/` 下（Docker 部署时在数据卷里）；设置后不要再改 |
 | `UPLOAD_DIR` | ./uploads | 附件存储目录 |
 | `DEMO_DATA` | true | 首次启动是否生成演示项目 |
 
@@ -85,10 +85,27 @@ npm run dev           # http://localhost:5173
 有三种方式，优先级从高到低：
 
 1. **用户自己的 Key**：登录后进入“个人设置 → AI 模型设置”，填入 Key，点“测试连接”，成功后点“保存并启用”（只测试不保存，系统仍是演示模式）。Key 用 AES-256-GCM 加密后存入数据库，页面只显示首尾几位。
-2. **系统 Key**：启动时设置环境变量 `DEEPSEEK_API_KEY`，或由管理员在“管理后台 → 模型配置”中填写。
+2. **系统 Key**：推荐启动时设置环境变量 `DEEPSEEK_API_KEY`（只在内存中读取，不写入数据库）；管理员也可以在“管理后台 → 模型配置”中另填一个，会加密保存，且优先于环境变量。
 3. **Mock 模型**：前两者都没有时自动使用，无需联网，规则模拟提取、关联和成果生成，保证可以离线演示。
 
 Key 不会写进代码，也不要提交 `.env` 文件。
+
+### Key 存储设计（安全设计）
+
+系统里有两类 Key，分开处理：
+
+| | 用户自己的 Key | 系统（平台）Key |
+|---|---|---|
+| 为什么要存 | 多用户、多设备登录都要能用，必须服务端保存 | 部署方提供，只在服务进程里用 |
+| 存在哪 | `sys_user.api_key_enc`，**密文** | **环境变量** `DEEPSEEK_API_KEY`，只在内存中读取，不落库；管理员若在后台另填，则以 `enc:` 前缀的密文存入 `sys_config` |
+| 怎么加密 | AES-256-GCM，每次随机 12 字节 IV，带 128 位认证标签（防篡改） | 同左 |
+| 页面怎么显示 | 只显示首尾 4 位，如 `sk-a****wxyz`；接口从不返回明文 | 同左 |
+
+**根密钥**（加密上面这些 Key 用的密钥）不在代码和仓库里：优先读环境变量 `CRYPTO_SECRET`；没有设置时，后端首次启动用 `SecureRandom` 生成 32 字节随机密钥，写入数据卷里的 `.keys/crypto.key`（权限 600），之后一直复用。登录令牌的签名密钥 `JWT_SECRET` 同理（`.keys/jwt.key`）。这样即使数据库被导出，没有数据卷里的根密钥也解不开 Key；仓库公开也不泄露任何密钥。
+
+需要注意：`.keys/` 要和数据库一起备份；根密钥丢失或更换后，已保存的 Key 解不开，用户需要在个人设置里重新填写。
+
+**从旧版本迁移**（v1.0.1 起自动完成）：旧版在配置里写了公开的默认根密钥，且系统 Key 明文存在 `sys_config`。启动时 `SchemaMigrator` 和 `ConfigService` 会：用旧默认值解开用户 Key 后，改用新的随机根密钥重新加密（用户不用重填）；`sys_config` 中与环境变量相同的明文 Key 直接清空，其余明文改为密文；检测到 `CRYPTO_SECRET` / `JWT_SECRET` 仍是旧默认值时忽略并改用随机密钥（所有人需要重新登录一次）。
 
 ### 附件文件解析
 
@@ -170,7 +187,7 @@ P0 = 闭环必需，P1 = 加分项，P2 = 有余力再做。规划中的功能�
 - **策略模式**：`LlmClient` 接口有 `OpenAiCompatibleClient`（DeepSeek）和 `MockLlmClient` 两个实现，`AiGateway` 按“用户 Key > 系统 Key > Mock”选择，并统一做配额检查和调用日志。
 - **备忘录模式**：每次脉络变更在 `graph_change` 中保存 before/after 快照；`VersionService.rollback` 把目标版本之后的变更倒序反向应用，回退本身也记录为新版本，所以回退也可以再回退。
 - **结论溯源**（Algorithm 3）：模型输出中的 `[R编号]` 只保留本次输入范围内真实存在的记录，非法编号从正文删除；合法引用写入 `report_citation`，并为每条引用挑出与该段落最相近的原文句子，前端点击角标跳回记录详情并高亮这句话。
-- **安全**：BCrypt 密码、JWT + Redis 会话（退出、改密、禁用后立即失效）、所有业务接口按 user_id 校验归属、管理接口限定 ADMIN、用户 API Key AES-GCM 加密。
+- **安全**：BCrypt 密码、JWT + Redis 会话（退出、改密、禁用后立即失效）、所有业务接口按 user_id 校验归属、管理接口限定 ADMIN、API Key AES-256-GCM 加密入库且根密钥不进仓库（见“Key 存储设计”）。
 - **Redis 键**：`login:token:{userId}` 会话；`login:fail:{username}` 登录失败计数；`ai:quota:{userId}:{date}` 每日调用计数；`graph:{projectId}` 关系图缓存（脉络变更时删除）。
 
 ## 主要接口

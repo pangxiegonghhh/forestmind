@@ -50,7 +50,14 @@ public class AdminController {
     @GetMapping("/configs")
     public Result<List<SysConfig>> configs() {
         List<SysConfig> list = configService.list();
-        list.forEach(c -> { if ("ai.api-key".equals(c.getConfigKey())) c.setConfigValue(CryptoUtil.mask(c.getConfigValue())); });
+        // 敏感配置只返回脱敏值；另附一条只读的“环境变量 Key”状态，供页面提示
+        list.forEach(c -> { if (ConfigService.SECRET_KEYS.contains(c.getConfigKey()))
+            c.setConfigValue(configService.hasStoredSecret(c.getConfigKey()) ? CryptoUtil.mask(configService.getSecret(c.getConfigKey())) : ""); });
+        SysConfig env = new SysConfig();
+        env.setConfigKey("ai.api-key.env");
+        env.setConfigValue(CryptoUtil.mask(configService.envApiKey()));
+        env.setRemark("环境变量 DEEPSEEK_API_KEY（只读）");
+        list.add(env);
         return Result.ok(list);
     }
 
@@ -64,7 +71,7 @@ public class AdminController {
 
     @PostMapping("/configs/test")
     public Result<Map<String, Object>> test() {
-        String key = configService.get("ai.api-key");
+        String key = configService.getSecret("ai.api-key");
         if (key == null || key.isBlank()) return Result.ok(Map.of("ok", false, "error", "尚未配置全局 API Key，当前使用 Mock 模型"));
         return Result.ok(aiGateway.testKey(SecurityUtils.uid(), key, configService.get("ai.model")));
     }

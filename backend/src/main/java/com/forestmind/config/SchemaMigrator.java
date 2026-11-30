@@ -21,6 +21,7 @@ public class SchemaMigrator implements ApplicationRunner {
     private final JdbcTemplate jdbc;
     private final com.forestmind.service.ConfigService configService;
     private final org.springframework.data.redis.core.StringRedisTemplate redis;
+    private final com.forestmind.security.CryptoUtil crypto;
 
     @Override
     public void run(ApplicationArguments args) {
@@ -46,11 +47,25 @@ public class SchemaMigrator implements ApplicationRunner {
         jdbc.update("UPDATE sys_config SET config_value = REPLACE(config_value, '{\"summary\":', '{\"title\":\"不超过12字的短标题\",\"summary\":') "
                 + "WHERE config_key = 'prompt.extract' AND config_value NOT LIKE '%\"title\"%'");
         configService.reload();
+        migrateUserKeys();
         // 关系图缓存的结构随版本变化（新增编号、短标题），启动时清掉，按需重建
         try {
             var keys = redis.keys("graph:*");
             if (keys != null && !keys.isEmpty()) redis.delete(keys);
         } catch (Exception e) { log.warn("清理关系图缓存失败：{}", e.getMessage()); }
+    }
+
+    /** 用旧版公开默认根密钥加密的用户 Key：解开后用当前根密钥重新加密，用户无需重填 */
+    private void migrateUserKeys() {
+        int ok = 0, bad = 0;
+        for (var row : jdbc.queryForList("SELECT id, api_key_enc FROM sys_user WHERE api_key_enc IS NOT NULL AND api_key_enc <> ''")) {
+            try {
+                String re = crypto.reencryptIfLegacy(String.valueOf(row.get("api_key_enc")));
+                if (re != null) { jdbc.update("UPDATE sys_user SET api_key_enc = ? WHERE id = ?", re, row.get("id")); ok++; }
+            } catch (Exception e) { bad++; }
+        }
+        if (ok > 0) log.info("安全升级：{} 个用户的 API Key 已改用新的根密钥加密", ok);
+        if (bad > 0) log.warn("{} 个用户的 API Key 无法解密（根密钥被更换过），需要用户在个人设置里重新填写", bad);
     }
 
     private boolean addColumn(String table, String column, String ddl) {

@@ -16,7 +16,11 @@
           </el-form-item>
           <el-form-item label="接口地址"><el-input v-model="cfg['ai.base-url']" /></el-form-item>
           <el-form-item label="系统 API Key">
-            <el-input v-model="cfg['ai.api-key']" type="password" show-password placeholder="留空则没有自己 Key 的用户使用 Mock" />
+            <el-input v-model="cfg['ai.api-key']" placeholder="不填则使用环境变量 DEEPSEEK_API_KEY" clearable />
+            <div class="sub help">
+              环境变量 DEEPSEEK_API_KEY：<b>{{ cfg['ai.api-key.env'] || '未设置' }}</b>（只在内存中读取，不写入数据库）。<br />
+              这里填写的 Key 会用 AES-256-GCM 加密后保存，页面只显示首尾几位；填写后优先于环境变量，清空保存即回到环境变量。
+            </div>
           </el-form-item>
           <el-form-item label="默认模型">
             <el-select v-model="cfg['ai.model']" filterable allow-create style="width: 100%">

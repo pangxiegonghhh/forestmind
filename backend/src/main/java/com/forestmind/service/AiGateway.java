@@ -61,7 +61,7 @@ public class AiGateway {
                 }
             }
         }
-        String key = config.get("ai.api-key");
+        String key = config.getSecret("ai.api-key");
         if (!"mock".equalsIgnoreCase(config.get("ai.provider")) && key != null && !key.isBlank()) {
             return new Credential(key, model, "GLOBAL");
         }
