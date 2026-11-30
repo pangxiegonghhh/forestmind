@@ -190,6 +190,7 @@ public class ParseService {
                 double auto = config.getDouble("ai.confidence.auto", 0.8);
                 double pend = config.getDouble("ai.confidence.pending", 0.5);
                 Set<Long> candIds = cands.stream().map(NoteRecord::getId).collect(Collectors.toSet());
+                Map<Long, NoteRecord> candById = cands.stream().collect(Collectors.toMap(NoteRecord::getId, c -> c));
                 Set<Long> done = new HashSet<>();
                 for (JsonNode n : rels) {
                     Long target = parseRid(n.path("target").asText(""));
@@ -198,7 +199,8 @@ public class ParseService {
                     if (target == null || !candIds.contains(target) || !done.add(target)) continue; // 只接受候选内的编号
                     if (!GraphService.RELATION_TYPES.contains(type) || conf < pend) continue;
                     RecordRelation rel = new RecordRelation();
-                    rel.setProjectId(p.getId()); rel.setSourceRecordId(recordId); rel.setTargetRecordId(target);
+                    rel.setProjectId(p.getId()); rel.setOriginRecordId(recordId);
+                    GraphService.orient(rel, r, candById.get(target)); // 统一为旧记录 → 新记录
                     rel.setRelationType(type);
                     rel.setConfidence(BigDecimal.valueOf(Math.min(1, conf)).setScale(2, RoundingMode.HALF_UP));
                     rel.setReason(cut(n.path("reason").asText(""), 480));
@@ -328,7 +330,7 @@ public class ParseService {
             cs.add("RECORD_ENTITY", re.getId(), "DELETE", re, null);
         }
         for (RecordRelation rel : relationMapper.selectList(new LambdaQueryWrapper<RecordRelation>()
-                .eq(RecordRelation::getSourceRecordId, r.getId()).eq(RecordRelation::getSource, "AI"))) {
+                .eq(RecordRelation::getOriginRecordId, r.getId()).eq(RecordRelation::getSource, "AI"))) {
             relationMapper.deleteById(rel.getId());
             cs.add("RELATION", rel.getId(), "DELETE", rel, null);
         }

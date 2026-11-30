@@ -58,7 +58,7 @@
             <div class="ctitle"><el-icon><Connection /></el-icon>关联记录（{{ r.relations.length }}）</div>
             <div v-if="!r.relations.length" class="empty-tip">暂无关联</div>
             <div v-for="rel in r.relations" :key="rel.id" class="rel" @click="go(other(rel).id)">
-              <span class="dir">{{ rel.sourceRecord.id === r.id ? '本条 →' : '← 来自' }}</span>
+              <span class="dir" :title="rel.sourceRecord.id === r.id ? '较晚的记录，接在本条之后' : '较早的记录，本条接在它之后'">{{ rel.sourceRecord.id === r.id ? '后续 →' : '← 前序' }}</span>
               <el-tag size="small" :color="RELATION_TYPES[rel.relationType].color" effect="dark" style="border: none">{{ RELATION_TYPES[rel.relationType].label }}</el-tag>
               <span class="rid">#{{ other(rel).seqNo }}</span>
               <span class="rs"><b>{{ other(rel).title }}</b> · {{ other(rel).summary }}</span>

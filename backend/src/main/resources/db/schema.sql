@@ -126,7 +126,8 @@ CREATE TABLE IF NOT EXISTS record_entity (
 CREATE TABLE IF NOT EXISTS record_relation (
   id BIGINT PRIMARY KEY AUTO_INCREMENT,
   project_id BIGINT NOT NULL,
-  source_record_id BIGINT NOT NULL COMMENT '新记录', target_record_id BIGINT NOT NULL COMMENT '被关联的历史记录',
+  source_record_id BIGINT NOT NULL COMMENT '较早的记录（箭头起点）', target_record_id BIGINT NOT NULL COMMENT '较晚的记录（箭头终点）',
+  origin_record_id BIGINT COMMENT '由哪条记录的 AI 解析产生',
   relation_type VARCHAR(20) NOT NULL COMMENT 'CONTINUE / BASIS / REVISE / CONTRAST / BRANCH',
   confidence DECIMAL(3,2) NOT NULL DEFAULT 1.00,
   reason VARCHAR(500),

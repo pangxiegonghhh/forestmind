@@ -127,6 +127,10 @@ public class ReportService {
         return reportMapper.selectById(rep.getId());
     }
 
+    /** 关系存储方向是“较早 → 较晚”，写进 Prompt 时用“较晚的记录 + 动词 + 较早的记录”，模型更好理解 */
+    private static final Map<String, String> REL_VERB = Map.of("CONTINUE", "延续了", "BASIS", "依据", "REVISE", "修正了",
+            "CONTRAST", "对比了", "BRANCH", "分支自");
+
     private String run(Project p, Report rep, Long uid, java.util.function.Consumer<String> onDelta) {
         List<NoteRecord> recs = recordsInRange(p.getId(), rep.getRangeStart(), rep.getRangeEnd());
         Set<Long> ids = recs.stream().map(NoteRecord::getId).collect(Collectors.toSet());
@@ -139,7 +143,7 @@ public class ReportService {
         String recText = recs.stream().map(r -> "R" + r.getId() + " [" + r.getOccurredAt().format(FMT) + "][" + r.getRecordType() + "] "
                 + cut(r.getContent(), 400) + "（实体：" + String.join("、", ents.getOrDefault(r.getId(), List.of())) + "）")
                 .collect(Collectors.joining("\n"));
-        String relText = rels.isEmpty() ? "（无）" : rels.stream().map(r -> "R" + r.getSourceRecordId() + " -" + r.getRelationType() + "-> R" + r.getTargetRecordId())
+        String relText = rels.isEmpty() ? "（无）" : rels.stream().map(r -> "R" + r.getTargetRecordId() + " " + REL_VERB.getOrDefault(r.getRelationType(), "关联") + " R" + r.getSourceRecordId())
                 .collect(Collectors.joining("\n"));
         String prompt = PromptTemplates.fill(config.get("prompt.report"), Map.of(
                 "projectName", p.getName(), "reportTypeName", PromptTemplates.TYPE_NAME.get(rep.getReportType()),
@@ -156,7 +160,7 @@ public class ReportService {
             m.put("content", r.getContent()); m.put("entities", ents.getOrDefault(r.getId(), List.of()));
             return m;
         }).toList());
-        data.put("relations", rels.stream().map(r -> Map.of("source", r.getSourceRecordId(), "target", r.getTargetRecordId(),
+        data.put("relations", rels.stream().map(r -> Map.of("source", r.getTargetRecordId(), "target", r.getSourceRecordId(), // 给模型的语义：较晚的记录（source）对较早的（target）
                 "type", r.getRelationType())).toList());
 
         LlmResult res = ai.stream(uid, p.getId(), "REPORT", rep.getId(), AiGateway.request("REPORT", prompt, false, data), onDelta);

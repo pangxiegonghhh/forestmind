@@ -43,6 +43,14 @@ public class SchemaMigrator implements ApplicationRunner {
         }
         addColumn("record_history", "change_type", "VARCHAR(20) DEFAULT 'CONTENT' COMMENT 'CONTENT / AI_EDIT'");
         addColumn("report", "error_msg", "VARCHAR(500) COMMENT '生成失败原因'");
+        // 关系方向统一为“旧记录 → 新记录”。旧版是“新记录 → 被关联的历史记录”，先记下是谁解析产生的，再把方向反过来
+        if (addColumn("record_relation", "origin_record_id", "BIGINT COMMENT '由哪条记录的 AI 解析产生' AFTER target_record_id")) {
+            jdbc.update("UPDATE record_relation SET origin_record_id = source_record_id WHERE source = 'AI'");
+        }
+        int flipped = jdbc.update("UPDATE record_relation rr JOIN record a ON a.id = rr.source_record_id JOIN record b ON b.id = rr.target_record_id "
+                + "SET rr.source_record_id = b.id, rr.target_record_id = a.id "
+                + "WHERE a.occurred_at > b.occurred_at OR (a.occurred_at = b.occurred_at AND a.id > b.id)");
+        if (flipped > 0) log.info("数据库升级：{} 条关系已改为“旧记录 → 新记录”方向", flipped);
         // 信息提取 Prompt 增加短标题字段
         jdbc.update("UPDATE sys_config SET config_value = REPLACE(config_value, '{\"summary\":', '{\"title\":\"不超过12字的短标题\",\"summary\":') "
                 + "WHERE config_key = 'prompt.extract' AND config_value NOT LIKE '%\"title\"%'");

@@ -179,18 +179,31 @@ public class GraphService {
         return list.size();
     }
 
+    /**
+     * 关系方向统一为“旧记录 → 新记录”（按发生时间，相同时按创建顺序）：
+     * 例如 #4 延续→ #6 表示 #6 延续了 #4。
+     */
+    public static void orient(RecordRelation rel, NoteRecord a, NoteRecord b) {
+        boolean aFirst = a.getOccurredAt().isBefore(b.getOccurredAt())
+                || (a.getOccurredAt().isEqual(b.getOccurredAt()) && a.getId() < b.getId());
+        rel.setSourceRecordId(aFirst ? a.getId() : b.getId());
+        rel.setTargetRecordId(aFirst ? b.getId() : a.getId());
+    }
+
     /** F5.5 手动新增关系 */
     @Transactional
     public RecordRelation addRelation(Long projectId, Dtos.RelationReq req) {
         projectService.ownWritable(projectId);
         checkType(req.relationType());
         if (req.sourceRecordId().equals(req.targetRecordId())) throw new BizException("不能关联记录自身");
+        List<NoteRecord> ends = new java.util.ArrayList<>();
         for (Long rid : List.of(req.sourceRecordId(), req.targetRecordId())) {
-            NoteRecord r = recordMapper.selectById(rid);
-            if (r == null || !r.getProjectId().equals(projectId)) throw BizException.notFound("记录 R" + rid);
+            NoteRecord rec = recordMapper.selectById(rid);
+            if (rec == null || !rec.getProjectId().equals(projectId)) throw BizException.notFound("记录 R" + rid);
+            ends.add(rec);
         }
         RecordRelation r = new RecordRelation();
-        r.setProjectId(projectId); r.setSourceRecordId(req.sourceRecordId()); r.setTargetRecordId(req.targetRecordId());
+        r.setProjectId(projectId); orient(r, ends.get(0), ends.get(1));
         r.setRelationType(req.relationType()); r.setConfidence(BigDecimal.ONE);
         r.setReason(req.reason() == null || req.reason().isBlank() ? "用户手动添加" : req.reason());
         r.setStatus("ACTIVE"); r.setSource("USER"); r.setConfirmedAt(LocalDateTime.now());

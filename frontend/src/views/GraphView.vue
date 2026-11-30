@@ -128,14 +128,15 @@
 
     <el-dialog v-model="addVisible" title="新增关系" width="560px">
       <el-form label-width="80px">
-        <el-form-item label="新记录"><el-select v-model="addForm.sourceRecordId" filterable style="width: 100%"><el-option v-for="n in recordNodes" :key="n.dbId" :label="`#${n.seqNo} ${n.title}`" :value="n.dbId" /></el-select></el-form-item>
+        <el-form-item label="记录 A"><el-select v-model="addForm.sourceRecordId" filterable style="width: 100%"><el-option v-for="n in recordNodes" :key="n.dbId" :label="`#${n.seqNo} ${n.title}`" :value="n.dbId" /></el-select></el-form-item>
         <el-form-item label="关系类型">
           <el-radio-group v-model="addForm.relationType">
             <el-radio-button v-for="(t, k) in RELATION_TYPES" :key="k" :value="k">{{ t.label }}</el-radio-button>
           </el-radio-group>
         </el-form-item>
-        <el-form-item label="历史记录"><el-select v-model="addForm.targetRecordId" filterable style="width: 100%"><el-option v-for="n in recordNodes" :key="n.dbId" :label="`#${n.seqNo} ${n.title}`" :value="n.dbId" :disabled="n.dbId === addForm.sourceRecordId" /></el-select></el-form-item>
+        <el-form-item label="记录 B"><el-select v-model="addForm.targetRecordId" filterable style="width: 100%"><el-option v-for="n in recordNodes" :key="n.dbId" :label="`#${n.seqNo} ${n.title}`" :value="n.dbId" :disabled="n.dbId === addForm.sourceRecordId" /></el-select></el-form-item>
         <el-form-item label="说明"><el-input v-model="addForm.reason" placeholder="可选" /></el-form-item>
+        <div class="sub" style="padding-left: 80px">箭头统一从较早的记录指向较晚的记录，A、B 顺序填反也会自动调整。</div>
       </el-form>
       <template #footer>
         <el-button @click="addVisible = false">取消</el-button>
@@ -170,6 +171,8 @@ const reloadProject = inject('reloadProject')
 const readonly = computed(() => project.value?.status === 'ARCHIVED')
 const mode = ref(route.query.mode || 'graph')
 const layout = ref(localStorage.getItem('fm_graph_layout') || 'flow')
+// 同一页面内 ?focus= 变化（如引导、记录详情跳转）也要聚焦
+watch(() => route.query.focus, (f) => { if (f && graph.value) focusOn('R' + f) })
 watch(layout, (v) => { localStorage.setItem('fm_graph_layout', v); focusId.value = null })
 const focusId = ref(null)
 let zoomWin = null // 保留用户拖动后的时间窗口，聚焦等操作不重置

@@ -14,6 +14,8 @@ public class RecordRelation {
     private Long projectId;
     private Long sourceRecordId;
     private Long targetRecordId;
+    /** 由哪条记录的 AI 解析产生（重新解析时据此撤销），手动添加的为空 */
+    private Long originRecordId;
     private String relationType;
     private BigDecimal confidence;
     private String reason;
